@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-6209
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiisic6209ticketrouting.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-6209")
+  (:iri-base "https://itonami.cloud/ns/itonami-isic-6209-ticket-routing#")
+
+  (class :itonami-isic-6209-ticket-routing/SupportTicket
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-6209-ticket-routing/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-6209-ticket-routing/ticketId)
+    (:required [:itonami-isic-6209-ticket-routing/ticketId :itonami-isic-6209-ticket-routing/title :itonami-isic-6209-ticket-routing/description :itonami-isic-6209-ticket-routing/urgencyLevel :itonami-isic-6209-ticket-routing/isSecurityIncident :itonami-isic-6209-ticket-routing/entryId])
+    (:invariant "No ticket may be routed to a technician whose accessTier is below the ticket's required access level; elevated-access tickets require elevat")
+    (:meaning "governor-enforced access boundary"))
+
+  (class :itonami-isic-6209-ticket-routing/Technician
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-6209-ticket-routing/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-6209-ticket-routing/technicianId)
+    (:required [:itonami-isic-6209-ticket-routing/technicianId :itonami-isic-6209-ticket-routing/displayName :itonami-isic-6209-ticket-routing/accessTier :itonami-isic-6209-ticket-routing/hasIncidentResponseCertification :itonami-isic-6209-ticket-routing/certificationExpiry :itonami-isic-6209-ticket-routing/activeTicketCount :itonami-isic-6209-ticket-routing/proposalId])
+    (:invariant "Tickets flagged as isSecurityIncident=true may only be routed to technicians with hasIncidentResponseCertification=true and a non-expired ce")
+    (:meaning "security-incident integrity guard"))
+
+  (class :itonami-isic-6209-ticket-routing/RoutingProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-6209-ticket-routing/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-6209-ticket-routing/proposalId)
+    (:required [:itonami-isic-6209-ticket-routing/proposalId :itonami-isic-6209-ticket-routing/suggestedTechnicianId :itonami-isic-6209-ticket-routing/confidenceScore :itonami-isic-6209-ticket-routing/rationale :itonami-isic-6209-ticket-routing/governorVerdict :itonami-isic-6209-ticket-routing/generatedAt :itonami-isic-6209-ticket-routing/ticketId])
+    (:invariant "Every governed operation (ticket/route, disclosure/query, dispute/request) must produce exactly one AuditLedgerEntry with a valid payloadHas")
+    (:meaning "immutable operation provenance"))
+
+  (class :itonami-isic-6209-ticket-routing/GovernorPolicyCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-6209-ticket-routing/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-6209-ticket-routing/checkId)
+    (:required [:itonami-isic-6209-ticket-routing/checkId :itonami-isic-6209-ticket-routing/checkType :itonami-isic-6209-ticket-routing/isHardCheck :itonami-isic-6209-ticket-routing/passed :itonami-isic-6209-ticket-routing/failureReason :itonami-isic-6209-ticket-routing/evaluatedAt :itonami-isic-6209-ticket-routing/proposalId])
+    (:invariant "Operations are only permitted if the current active RolloutPhase's allowedOperations list includes the requested operation type; phase trans")
+    (:meaning "progressive deployment control"))
+
+  (class :itonami-isic-6209-ticket-routing/RolloutPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-6209-ticket-routing/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-6209-ticket-routing/phaseId)
+    (:required [:itonami-isic-6209-ticket-routing/phaseId :itonami-isic-6209-ticket-routing/phaseNumber :itonami-isic-6209-ticket-routing/phaseName :itonami-isic-6209-ticket-routing/isActive :itonami-isic-6209-ticket-routing/allowedOperations :itonami-isic-6209-ticket-routing/activatedAt :itonami-isic-6209-ticket-routing/checkId])
+    (:invariant "The TicketRouter-LLM produces advisory routing proposals only; no proposal is executed without passing through the independent TicketGoverno")
+    (:meaning "separation of concerns between LLM and policy"))
+
+  (class :itonami-isic-6209-ticket-routing/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-isic-6209-ticket-routing/DomainGovernedArtifact])
+    (:primary-key :itonami-isic-6209-ticket-routing/entryId)
+    (:required [:itonami-isic-6209-ticket-routing/entryId :itonami-isic-6209-ticket-routing/operationType :itonami-isic-6209-ticket-routing/actorId :itonami-isic-6209-ticket-routing/payloadHash :itonami-isic-6209-ticket-routing/recordedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only immutable record in the audit ledger capturing every governed operation, policy check, and routing decision."))
+
+  (relation :itonami-isic-6209-ticket-routing/ticketHasRoutingProposal
+    (:from :itonami-isic-6209-ticket-routing/SupportTicket)
+    (:to :itonami-isic-6209-ticket-routing/RoutingProposal)
+    (:foreign-key :itonami-isic-6209-ticket-routing/ticketId))
+
+  (relation :itonami-isic-6209-ticket-routing/routingProposalTargetsTechnician
+    (:from :itonami-isic-6209-ticket-routing/RoutingProposal)
+    (:to :itonami-isic-6209-ticket-routing/Technician)
+    (:foreign-key :itonami-isic-6209-ticket-routing/proposalId))
+
+  (relation :itonami-isic-6209-ticket-routing/routingProposalUndergoesPolicyChecks
+    (:from :itonami-isic-6209-ticket-routing/RoutingProposal)
+    (:to :itonami-isic-6209-ticket-routing/GovernorPolicyCheck)
+    (:foreign-key :itonami-isic-6209-ticket-routing/proposalId))
+
+  (relation :itonami-isic-6209-ticket-routing/governorPolicyCheckValidatesRolloutPhase
+    (:from :itonami-isic-6209-ticket-routing/GovernorPolicyCheck)
+    (:to :itonami-isic-6209-ticket-routing/RolloutPhase)
+    (:foreign-key :itonami-isic-6209-ticket-routing/checkId))
+
+  (relation :itonami-isic-6209-ticket-routing/auditLedgerEntryRecordsOperation
+    (:from :itonami-isic-6209-ticket-routing/AuditLedgerEntry)
+    (:to :itonami-isic-6209-ticket-routing/SupportTicket)
+    (:foreign-key :itonami-isic-6209-ticket-routing/entryId))
+
+  (action :itonami-isic-6209-ticket-routing/route-ticket
+    (:target :itonami-isic-6209-ticket-routing/SupportTicket)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates the governed routing workflow for a support ticket, producing a routing proposal that must pass all governor policy checks before assignment."))
+
+  (action :itonami-isic-6209-ticket-routing/approve-routing-proposal
+    (:target :itonami-isic-6209-ticket-routing/RoutingProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records governor approval of a routing proposal after all HARD policy checks have passed, assigning the ticket to the proposed technician."))
+
+  (action :itonami-isic-6209-ticket-routing/reject-routing-proposal
+    (:target :itonami-isic-6209-ticket-routing/RoutingProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records governor rejection of a routing proposal when one or more HARD policy checks fail, with mandatory audit ledger entry."))
+
+  (action :itonami-isic-6209-ticket-routing/advance-rollout-phase
+    (:target :itonami-isic-6209-ticket-routing/RolloutPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Progresses the system from one rollout phase to the next (0→1→2→3), expanding the set of permitted governed operations."))
+
+  (action :itonami-isic-6209-ticket-routing/request-dispute
+    (:target :itonami-isic-6209-ticket-routing/SupportTicket)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Opens a formal dispute on a routed ticket, triggering re-evaluation of governor policy checks and potential re-routing."))
+
+)

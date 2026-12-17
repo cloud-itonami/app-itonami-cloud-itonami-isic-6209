@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GovernorPolicyCheck } from './GovernorPolicyCheck.js';
+import type { Isic6209ConceptNode } from './Isic6209ConceptNode.js';
+import type { Isic6209Receipt } from './Isic6209Receipt.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { BunruiTaikeiScheme } from './BunruiTaikeiScheme.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,45 +18,49 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RolloutPhase {
+export namespace Isic6209SchemeEntry {
   export type PropertyKeys =
-    | 'activatedAt'
-    | 'allowedOperations'
-    | 'checkId'
+    | 'canonicalParentScheme'
+    | 'canonicalTargetId'
+    | 'codebookDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'phaseId'
-    | 'phaseName'
-    | 'phaseNumber'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revisionLabel'
+    | 'schemeCode'
+    | 'schemeEntryId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly policyChecks: $SingleLinkAccessor<GovernorPolicyCheck>;
+    readonly canonicalScheme: $SingleLinkAccessor<BunruiTaikeiScheme>;
+    readonly conceptNodes: Isic6209ConceptNode.ObjectSet;
+    readonly persistenceReceipts: Isic6209Receipt.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActivatedAt'
+     *   display name: 'CanonicalParentScheme'
      */
-    readonly activatedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalParentScheme: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AllowedOperations'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allowedOperations: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CheckId'
+     *   display name: 'CodebookDigest'
      */
-    readonly checkId: $PropType['string'] | undefined;
+    readonly codebookDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +88,33 @@ export namespace RolloutPhase {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly phaseId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseName'
+     *   display name: 'RevisionLabel'
      */
-    readonly phaseName: $PropType['string'] | undefined;
+    readonly revisionLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseNumber'
+     *   display name: 'SchemeCode'
      */
-    readonly phaseNumber: $PropType['integer'] | undefined;
+    readonly schemeCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -117,35 +130,35 @@ export namespace RolloutPhase {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RolloutPhase, RolloutPhase.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic6209SchemeEntry, Isic6209SchemeEntry.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RolloutPhase.Props = keyof RolloutPhase.Props,
-  > = $Osdk.Instance<RolloutPhase, OPTIONS, K>;
+    K extends keyof Isic6209SchemeEntry.Props = keyof Isic6209SchemeEntry.Props,
+  > = $Osdk.Instance<Isic6209SchemeEntry, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RolloutPhase.Props = keyof RolloutPhase.Props,
+    K extends keyof Isic6209SchemeEntry.Props = keyof Isic6209SchemeEntry.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RolloutPhase extends $ObjectTypeDefinition {
+export interface Isic6209SchemeEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RolloutPhase';
-  primaryKeyApiName: 'phaseId';
+  apiName: 'Isic6209SchemeEntry';
+  primaryKeyApiName: 'schemeEntryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RolloutPhase.ObjectSet;
-    props: RolloutPhase.Props;
-    linksType: RolloutPhase.Links;
-    strictProps: RolloutPhase.StrictProps;
-    requiredProps: 'phaseId';
-    apiName: 'RolloutPhase';
-    description: 'A phase in the 0-to-3 progressive rollout gate controlling which operations are permitted in production.';
-    displayName: 'Rollout Phase';
+    objectSet: Isic6209SchemeEntry.ObjectSet;
+    props: Isic6209SchemeEntry.Props;
+    linksType: Isic6209SchemeEntry.Links;
+    strictProps: Isic6209SchemeEntry.StrictProps;
+    requiredProps: 'schemeEntryId';
+    apiName: 'Isic6209SchemeEntry';
+    description: 'Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISIC-6209).';
+    displayName: 'ISIC-6209 Scheme Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,36 +166,39 @@ export interface RolloutPhase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      policyChecks: $ObjectMetadata.Link<GovernorPolicyCheck, false>;
+      canonicalScheme: $ObjectMetadata.Link<BunruiTaikeiScheme, false>;
+      conceptNodes: $ObjectMetadata.Link<Isic6209ConceptNode, true>;
+      persistenceReceipts: $ObjectMetadata.Link<Isic6209Receipt, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'phaseId';
+    primaryKeyApiName: 'schemeEntryId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActivatedAt'
+       *   display name: 'CanonicalParentScheme'
        */
-      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalParentScheme: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AllowedOperations'
+       *   display name: 'CanonicalTargetId'
        */
-      allowedOperations: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CheckId'
+       *   display name: 'CodebookDigest'
        */
-      checkId: $PropertyDef<'string', 'nullable', 'single'>;
+      codebookDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +226,33 @@ export interface RolloutPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseId'
+       *   display name: 'RepositoryAnchorId'
        */
-      phaseId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseName'
+       *   display name: 'RevisionLabel'
        */
-      phaseName: $PropertyDef<'string', 'nullable', 'single'>;
+      revisionLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseNumber'
+       *   display name: 'SchemeCode'
        */
-      phaseNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      schemeCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,21 +266,21 @@ export interface RolloutPhase extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.RolloutPhase';
+    rid: 'ri.Isic6209SchemeEntry';
     status: 'ACTIVE';
-    titleProperty: 'phaseId';
+    titleProperty: 'schemeEntryId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RolloutPhase = {
+export const Isic6209SchemeEntry = {
   type: 'object',
-  apiName: 'RolloutPhase',
+  apiName: 'Isic6209SchemeEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'phaseId',
+  primaryKeyApiName: 'schemeEntryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RolloutPhase',
+    rid: 'ri.Isic6209SchemeEntry',
   },
-} satisfies RolloutPhase & { internalDoNotUseMetadata: { rid: string } } as RolloutPhase;
+} satisfies Isic6209SchemeEntry & { internalDoNotUseMetadata: { rid: string } } as Isic6209SchemeEntry;
